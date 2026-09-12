@@ -1,0 +1,1553 @@
+<!DOCTYPE html>
+<html lang="ru" class="trancy-und"><head>
+  <script type="module" src="/@vite/client"></script>
+
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Master Word Companion — 100% Оффлайн игра Мастер Слова</title>
+  <meta name="description" content="Автономная игра Мастер Слова (Master Word) на чистом HTML5, CSS и Vanilla JS с защитой от перезагрузки и реестром вопросов.">
+  <style>
+    :root {
+      --bg: #0f172a;
+      --bg-card: rgba(30, 41, 59, 0.85);
+      --bg-input: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --primary: #6366f1;
+      --primary-hover: #4f46e5;
+      --success: #10b981;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+      --radius: 12px;
+      --font: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    body.light {
+      --bg: #f1f5f9;
+      --bg-card: rgba(255, 255, 255, 0.9);
+      --bg-input: #f8fafc;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--font);
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      line-height: 1.5;
+      transition: background-color 0.2s, color 0.2s;
+    }
+    header {
+      border-bottom: 1px solid var(--border);
+      padding: 0.75rem 1rem;
+      background: var(--bg-card);
+      backdrop-filter: blur(12px);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+    .brand { display: flex; align-items: center; gap: 0.5rem; }
+    .logo-badge {
+      background: var(--primary);
+      color: #fff;
+      font-weight: 900;
+      padding: 0.2rem 0.5rem;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      letter-spacing: 1px;
+    }
+    .title-group h1 { font-size: 1.1rem; font-weight: 800; }
+    .title-group p { font-size: 0.7rem; color: var(--text-muted); }
+    .header-actions { display: flex; align-items: center; gap: 0.5rem; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      padding: 0.45rem 0.85rem;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text);
+      transition: all 0.15s ease;
+      text-decoration: none;
+    }
+    .btn:hover { border-color: var(--primary); color: var(--primary); }
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    .btn-primary:hover { background: var(--primary-hover); color: #fff; }
+    .btn-success { background: var(--success); color: #fff; border-color: var(--success); }
+    .btn-danger { background: var(--danger); color: #fff; border-color: var(--danger); }
+    .btn-sm { padding: 0.25rem 0.5rem; font-size: 0.75rem; }
+
+    nav.tabs {
+      display: flex;
+      gap: 0.35rem;
+      background: var(--bg-card);
+      padding: 0.35rem 1rem;
+      border-bottom: 1px solid var(--border);
+      overflow-x: auto;
+    }
+    .tab-btn {
+      padding: 0.4rem 0.8rem;
+      border-radius: 6px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      cursor: pointer;
+      background: none;
+      border: none;
+      transition: all 0.15s;
+      white-space: nowrap;
+    }
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    main {
+      flex: 1;
+      max-width: 900px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 1.25rem 1rem;
+    }
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    /* Toast / Alert */
+    #restore-alert {
+      display: none;
+      background: rgba(99, 102, 241, 0.15);
+      border: 1px solid var(--primary);
+      padding: 0.65rem 1rem;
+      border-radius: var(--radius);
+      margin-bottom: 1rem;
+      font-size: 0.82rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    #btn-download {
+      display: none; 
+    }
+
+    /* Cards & Layout */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.25rem;
+      margin-bottom: 1.25rem;
+      backdrop-filter: blur(8px);
+    }
+    .badge {
+      display: inline-block;
+      font-size: 0.7rem;
+      font-weight: 800;
+      padding: 0.15rem 0.45rem;
+      border-radius: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .badge-primary { background: rgba(99, 102, 241, 0.2); color: var(--primary); }
+    .badge-success { background: rgba(16, 185, 129, 0.2); color: var(--success); }
+    .badge-danger { background: rgba(239, 68, 68, 0.2); color: var(--danger); }
+    .badge-warning { background: rgba(245, 158, 11, 0.2); color: var(--warning); }
+
+    /* Setup view */
+    .form-group { margin-bottom: 1rem; }
+    .form-group label { display: block; font-size: 0.8rem; font-weight: 700; margin-bottom: 0.35rem; color: var(--text-muted); }
+    .select, .input, .textarea {
+      width: 100%;
+      padding: 0.6rem 0.75rem;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      font-size: 0.9rem;
+      font-family: inherit;
+    }
+    .select:focus, .input:focus, .textarea:focus { outline: 2px solid var(--primary); }
+
+    /* Active Game View */
+    .category-banner {
+      text-align: center;
+      padding: 1.25rem;
+      background: linear-gradient(135deg, rgba(99, 102, 241, 0.15), rgba(16, 185, 129, 0.15));
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin-bottom: 1.25rem;
+    }
+    .category-banner .label { font-size: 0.8rem; font-weight: 800; letter-spacing: 1px; color: var(--primary); text-transform: uppercase; }
+    .category-banner .category-text { font-size: 2rem; font-weight: 900; margin-top: 0.25rem; letter-spacing: 1px; }
+
+    .secret-box {
+      border: 2px dashed var(--border);
+      border-radius: var(--radius);
+      padding: 1rem;
+      text-align: center;
+      margin-bottom: 1.25rem;
+      background: var(--bg-input);
+      position: relative;
+    }
+    .secret-word {
+      font-size: 1.6rem;
+      font-weight: 900;
+      color: var(--warning);
+      letter-spacing: 2px;
+      margin: 0.5rem 0;
+      user-select: none;
+      filter: blur(8px);
+      transition: filter 0.2s;
+    }
+    .secret-word.revealed { filter: none; }
+
+    /* Timer section */
+    .timer-display {
+      font-size: 2.75rem;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      text-align: center;
+      color: var(--text);
+      margin: 0.5rem 0;
+    }
+    .timer-display.danger { color: var(--danger); animation: pulse 1s infinite; }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+
+    /* Rounds Table / Stepper */
+    .rounds-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 0.35rem;
+      margin: 1rem 0;
+    }
+    @media (max-width: 640px) {
+      .rounds-grid { grid-template-columns: repeat(4, 1fr); }
+    }
+    .round-card {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.5rem 0.25rem;
+      text-align: center;
+      font-size: 0.75rem;
+      transition: all 0.2s;
+    }
+    .round-card.active {
+      border-color: var(--primary);
+      background: rgba(99, 102, 241, 0.15);
+      transform: scale(1.03);
+    }
+    .round-card.completed { border-color: var(--success); }
+    .round-num { font-weight: 800; margin-bottom: 0.25rem; }
+    .round-thumbs { font-size: 1.1rem; }
+
+    /* Thumbs Counter Control */
+    .thumbs-control {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 1rem;
+      margin: 1rem 0;
+      padding: 0.75rem;
+      background: var(--bg-input);
+      border-radius: 8px;
+    }
+    .thumbs-val { font-size: 1.75rem; font-weight: 900; min-width: 2rem; text-align: center; color: var(--success); }
+
+    /* Table styles */
+    .table-wrap { overflow-x: auto; margin-top: 0.5rem; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.8rem; text-align: left; }
+    th, td { padding: 0.65rem 0.5rem; border-bottom: 1px solid var(--border); }
+    th { color: var(--text-muted); font-weight: 700; text-transform: uppercase; font-size: 0.7rem; }
+
+    /* Stats Grid */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 0.75rem;
+      margin-bottom: 1.25rem;
+    }
+    .stat-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 0.85rem;
+      text-align: center;
+    }
+    .stat-val { font-size: 1.6rem; font-weight: 900; font-family: monospace; color: var(--primary); }
+    .stat-lbl { font-size: 0.7rem; color: var(--text-muted); font-weight: 700; text-transform: uppercase; margin-top: 0.2rem; }
+
+    .flex-between { display: flex; justify-content: space-between; align-items: center; }
+    .gap-2 { gap: 0.5rem; }
+    .gap-4 { gap: 1rem; }
+    .mt-4 { margin-top: 1rem; }
+    .mb-2 { margin-bottom: 0.5rem; }
+  </style>
+<script src="/_aistudio-iframe.js?v=2c34bde1"></script><script src="https://cdn.jsdelivr.net/npm/html2canvas-pro@2.0.4"></script><style>.aistudio-hover-highlight { box-shadow: inset 0 0 0 0.5px white, inset 0 0 0 1.5px rgba(128,128,128,0.6) !important; }.aistudio-active-highlight { outline: 2px solid #87a9ff !important; outline-offset: -2px !important; box-shadow: 0 0 0 0.5px rgba(0,0,0,0.3), inset 0 0 0 0.5px rgba(0,0,0,0.3) !important; }.aistudio-generating-blur { filter: blur(5px) grayscale(100%) brightness(28%) !important; transition: filter 0.3s ease; }#aistudio-focus-mode-tag { position: absolute; display: none; align-items: center; gap: 4px; background: #87a9ff; border-radius: 12px; z-index: 10000; padding: 8px; color: #32302c; font-family: Inter, sans-serif; font-size: 14px; font-style: normal; font-weight: 500; line-height: 21px; pointer-events: none; }#aistudio-hover-mode-tag { position: absolute; display: none; align-items: center; gap: 4px; background: rgba(128,128,128,0.6); border-radius: 12px; z-index: 10000; padding: 8px; color: white; font-family: Inter, sans-serif; font-size: 14px; font-style: normal; font-weight: 500; line-height: 21px; pointer-events: none; }.aistudio-img-icon { display: none; vertical-align: middle; pointer-events: auto; cursor: pointer; }.aistudio-img-icon.visible { display: inline-flex; }#aistudio-focus-mode-tag .aistudio-img-icon { position: relative; width: 26px; height: 26px; background: #32302c; border-radius: 6px; margin: -4px -4px -4px 0; }#aistudio-focus-mode-tag .aistudio-img-icon::before { content: ""; position: absolute; top: 4px; left: 4px; width: 18px; height: 18px; background-color: white; -webkit-mask-image: url("https://fonts.gstatic.com/s/i/short-term/release/googlesymbols/edit_fix_auto/default/24px.svg"); -webkit-mask-size: contain; -webkit-mask-repeat: no-repeat; mask-image: url("https://fonts.gstatic.com/s/i/short-term/release/googlesymbols/edit_fix_auto/default/24px.svg"); mask-size: contain; mask-repeat: no-repeat; }#aistudio-hover-mode-tag .aistudio-img-icon { position: relative; width: 18px; height: 18px; margin-left: 4px; }#aistudio-hover-mode-tag .aistudio-img-icon::before { content: ""; position: absolute; top: 0; left: 0; width: 18px; height: 18px; background-color: white; -webkit-mask-image: url("https://fonts.gstatic.com/s/i/short-term/release/googlesymbols/edit_fix_auto/default/24px.svg"); -webkit-mask-size: contain; -webkit-mask-repeat: no-repeat; mask-image: url("https://fonts.gstatic.com/s/i/short-term/release/googlesymbols/edit_fix_auto/default/24px.svg"); mask-size: contain; mask-repeat: no-repeat; }#aistudio-focus-mode-tag .aistudio-img-icon:hover, #aistudio-hover-mode-tag .aistudio-img-icon:hover { background: #424242 !important; }#aistudio-focus-mode-tag .aistudio-img-icon:active, #aistudio-hover-mode-tag .aistudio-img-icon:active { background: #393f51 !important; }</style></head>
+<body class="dark">
+
+  <header>
+    <div class="brand">
+      <span class="logo-badge">MW</span>
+      <div class="title-group">
+        <h1>Master Word</h1>
+        <p>100% Оффлайн • Защита от перезагрузки</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-sm" id="btn-download" title="Скачать единый чистый .html файл для работы оффлайн">
+        📥 Скачать .html
+      </button>
+      <button class="btn btn-sm" id="btn-lang" title="Сменить язык">
+        🌐 <span id="lang-indicator">RU</span>
+      </button>
+      <button class="btn btn-sm" id="btn-theme" title="Сменить тему">
+        🌓
+      </button>
+      <button class="btn btn-sm" id="btn-sound" title="Вкл/выкл звук">🔊</button>
+    </div>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab-btn active" data-tab="tab-game" id="nav-game">🎮 Партия</button>
+    <button class="tab-btn" data-tab="tab-decks" id="nav-decks">📚 Колоды слов</button>
+    <button class="tab-btn" data-tab="tab-history" id="nav-history">📜 История и Реестр</button>
+    <button class="tab-btn" data-tab="tab-rules" id="nav-rules">📖 Правила</button>
+  </nav>
+
+  <main>
+    <!-- Restore alert banner -->
+    <div id="restore-alert" style="display: none;">
+      <div>
+        <strong>⚡ Партия восстановлена!</strong>
+        <span id="restore-text" style="margin-left: 0.5rem;">Раунд 1/7 сохранён при перезагрузке страницы.</span>
+      </div>
+      <button class="btn btn-sm" id="btn-dismiss-restore">Ок</button>
+    </div>
+
+    <!-- TAB 1: GAME -->
+    <section id="tab-game" class="panel active">
+      
+      <!-- GAME SETUP (WHEN NO ACTIVE GAME) -->
+      <div id="game-setup-view" class="card" style="display: block;">
+        <h2 style="font-size: 1.25rem; font-weight: 800; margin-bottom: 0.5rem;">Новая партия</h2>
+        <p style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 1.25rem;">
+          Ведущий (Мэр) смотрит тайное слово и называет только категорию. Искатели пишут подсказки, а Мэр оценивает их жетонами «Палец вверх».
+        </p>
+
+        <div class="form-group">
+          <label>Выбор колоды:</label>
+          <select id="select-deck" class="select"><option value="base-deck">Базовая колода (Классика) (40 из 40 не сыграно)</option><option value="geek-deck">Гик &amp; Фэнтези (20 из 20 не сыграно)</option></select>
+          <div id="deck-stats-line" style="font-size: 0.75rem; color: var(--text-muted); margin-top: 0.35rem;">В колоде: 40 слов • Сыграно: 0 • Доступно новых: 40</div>
+        </div>
+
+        <div class="form-group" style="display: flex; align-items: center; gap: 0.5rem;">
+          <input type="checkbox" id="chk-exclude-played" checked="" style="accent-color: var(--primary); width: 1.1rem; height: 1.1rem;">
+          <label for="chk-exclude-played" style="margin-bottom: 0; cursor: pointer;">
+            <strong>Исключать уже сыгранные слова</strong> (автоматическая защита от повторов)
+          </label>
+        </div>
+
+        <div class="form-group">
+          <label>Время на раунд (секунд):</label>
+          <select id="select-timer-duration" class="select">
+            <option value="0">Без таймера</option>
+            <option value="60">60 секунд (1 минута)</option>
+            <option value="90" selected="">90 секунд (1.5 минуты — стандарт)</option>
+            <option value="120">120 секунд (2 минуты)</option>
+            <option value="180">180 секунд (3 минуты)</option>
+          </select>
+        </div>
+
+        <button class="btn btn-primary" id="btn-start-game" style="width: 100%; padding: 0.75rem; font-size: 1rem; margin-top: 0.5rem;">
+          🚀 Начать игру
+        </button>
+      </div>
+
+      <!-- ACTIVE GAME PLAY VIEW -->
+      <div id="game-play-view" style="display: none;">
+        
+        <!-- Category Banner -->
+        <div class="category-banner">
+          <div class="label">ОБЩАЯ КАТЕГОРИЯ ДЛЯ ВСЕХ ИГРОКОВ</div>
+          <div class="category-text" id="game-category-display">—</div>
+        </div>
+
+        <!-- Cluemaster secret box -->
+        <div class="secret-box">
+          <div style="font-size: 0.75rem; font-weight: 700; color: var(--danger); text-transform: uppercase; letter-spacing: 0.5px;">
+            ⚠️ Панель Ведущего (Остальные игроки не смотрят на экран!)
+          </div>
+          <div class="secret-word" id="game-secret-word">••••••••••</div>
+          <div style="display: flex; justify-content: center; gap: 0.5rem; flex-wrap: wrap;">
+            <button class="btn btn-sm" id="btn-hold-peek">
+              👁️ Зажмите, чтобы подсмотреть
+            </button>
+            <button class="btn btn-sm" id="btn-toggle-peek">
+              Показать / Скрыть
+            </button>
+          </div>
+        </div>
+
+        <!-- Timer Card -->
+        <div class="card" style="text-align: center; padding: 1rem;">
+          <div class="flex-between">
+            <span class="badge badge-primary" id="game-deck-badge">Колода</span>
+            <span style="font-size: 0.75rem; color: var(--text-muted);" id="game-elapsed-badge">Общее время: 00:00</span>
+          </div>
+
+          <div class="timer-display" id="game-timer-display">01:30</div>
+
+          <div style="display: flex; justify-content: center; gap: 0.5rem; flex-wrap: wrap;">
+            <button class="btn btn-primary" id="btn-timer-toggle">Старт</button>
+            <button class="btn" id="btn-timer-reset">Сброс раунда</button>
+            <button class="btn" id="btn-timer-add30">+30 сек</button>
+          </div>
+        </div>
+
+        <!-- Rounds Progress Stepper -->
+        <div class="card">
+          <div class="flex-between">
+            <strong style="font-size: 0.9rem;">Ход игры (7 раундов)</strong>
+            <span class="badge badge-warning" id="active-round-badge">Раунд 1 из 7</span>
+          </div>
+
+          <div class="rounds-grid" id="rounds-grid">
+            <!-- 7 round cards generated dynamically -->
+          </div>
+
+          <!-- Current round thumbs input -->
+          <div class="thumbs-control">
+            <span style="font-size: 0.85rem; font-weight: 700;">Пальцы вверх в этом раунде:</span>
+            <button class="btn btn-sm" id="btn-thumb-minus" style="font-size: 1.1rem; width: 34px; height: 34px;">-</button>
+            <div class="thumbs-val" id="current-thumbs-display">0</div>
+            <button class="btn btn-sm" id="btn-thumb-plus" style="font-size: 1.1rem; width: 34px; height: 34px;">+</button>
+            <span style="font-size: 0.8rem; color: var(--text-muted);">(0 - 3)</span>
+          </div>
+
+          <div class="flex-between" style="flex-wrap: wrap; gap: 0.5rem; margin-top: 1rem;">
+            <button class="btn btn-primary" id="btn-next-round">
+              ➡️ Следующий раунд
+            </button>
+            <div style="display: flex; gap: 0.5rem;">
+              <button class="btn btn-success" id="btn-finish-victory">
+                🏆 Слово отгадано! (Победа)
+              </button>
+              <button class="btn btn-danger" id="btn-finish-defeat">
+                ❌ Поражение
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div style="text-align: right; margin-top: 1rem;">
+          <button class="btn btn-sm" id="btn-abort-game" style="color: var(--danger);">
+            Завершить без сохранения
+          </button>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- TAB 2: DECKS -->
+    <section id="tab-decks" class="panel">
+      <div class="flex-between" style="margin-bottom: 1rem; flex-wrap: wrap; gap: 0.5rem;">
+        <div>
+          <h2 style="font-size: 1.25rem; font-weight: 800;">Управление колодами</h2>
+          <p style="font-size: 0.75rem; color: var(--text-muted);">Создавайте темы, импортируйте слова и сбрасывайте реестр сыгранных.</p>
+        </div>
+        <div style="display: flex; gap: 0.5rem;">
+          <button class="btn btn-sm btn-primary" id="btn-new-deck-modal">+ Новая колода</button>
+          <button class="btn btn-sm" id="btn-restore-decks" title="Восстановить базовые встроенные наборы">Восстановить колоды</button>
+        </div>
+      </div>
+
+      <div class="card" id="new-deck-form" style="display: none; margin-bottom: 1rem;">
+        <h3 style="font-size: 0.95rem; font-weight: 700; margin-bottom: 0.5rem;">Создать колоду</h3>
+        <div class="form-group">
+          <input type="text" id="input-new-deck-name" class="input" placeholder="Название колоды (например: Праздники)">
+        </div>
+        <div class="form-group">
+          <input type="text" id="input-new-deck-desc" class="input" placeholder="Описание колоды">
+        </div>
+        <div style="display: flex; justify-content: flex-end; gap: 0.5rem;">
+          <button class="btn btn-sm" id="btn-cancel-new-deck">Отмена</button>
+          <button class="btn btn-sm btn-primary" id="btn-save-new-deck">Создать</button>
+        </div>
+      </div>
+
+      <div id="decks-list" style="display: flex; flex-direction: column; gap: 0.75rem;">
+        <!-- Decks generated dynamically -->
+      </div>
+    </section>
+
+    <!-- TAB 3: HISTORY & REGISTRY -->
+    <section id="tab-history" class="panel">
+      <div class="flex-between" style="margin-bottom: 1rem;">
+        <h2 style="font-size: 1.25rem; font-weight: 800;">Статистика и История</h2>
+        <button class="btn btn-sm btn-danger" id="btn-clear-history">Очистить всё</button>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-val" id="stat-games">0</div>
+          <div class="stat-lbl">Сыграно игр</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val" id="stat-winrate" style="color: var(--success);">0%</div>
+          <div class="stat-lbl">Процент побед</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val" id="stat-wins-losses">0 / 0</div>
+          <div class="stat-lbl">Победы / Поражения</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val" id="stat-played-cards">0</div>
+          <div class="stat-lbl">Слов в реестре</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="font-size: 0.95rem; font-weight: 800; margin-bottom: 0.5rem;">Реестр сыгранных вопросов (исключены из пула)</h3>
+        <p style="font-size: 0.75rem; color: var(--text-muted); margin-bottom: 0.75rem;">
+          Слова, которые уже выпадали в партиях. Они не появятся снова, пока вы не вернете их в пул.
+        </p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Категория / Слово</th>
+                <th>Колода</th>
+                <th>Дата</th>
+                <th style="text-align: right;">Действие</th>
+              </tr>
+            </thead>
+            <tbody id="registry-table-body"><tr><td colspan="4" style="text-align: center; color: var(--text-muted); padding: 1.5rem;">Реестр пуст. Сыграйте хотя бы одну партию!</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="font-size: 0.95rem; font-weight: 800; margin-bottom: 0.5rem;">Журнал сыгранных партий</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Результат</th>
+                <th>Категория / Слово</th>
+                <th>Раундов</th>
+                <th>Время</th>
+                <th>Дата</th>
+              </tr>
+            </thead>
+            <tbody id="history-table-body"><tr><td colspan="5" style="text-align: center; color: var(--text-muted); padding: 1.5rem;">Журнал пуст.</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: RULES -->
+    <section id="tab-rules" class="panel">
+      <div class="card">
+        <h2 style="font-size: 1.25rem; font-weight: 800; margin-bottom: 0.75rem;">📖 Правила игры Master Word (Мастер Слова)</h2>
+        <div style="font-size: 0.85rem; line-height: 1.7; display: flex; flex-direction: column; gap: 1rem;">
+          <p>
+            <strong>Мастер Слова</strong> — это быстрая командная дедуктивная игра. Игроки делятся на две роли: один <strong>Ведущий (Мэр)</strong> и команда <strong>Искателей</strong>.
+          </p>
+          <div>
+            <h4 style="font-weight: 800; color: var(--primary); margin-bottom: 0.25rem;">1. Начало партии</h4>
+            <p>Ведущий тайно подсматривает секретное слово на экране и громко озвучивает всем общую <strong>Категорию</strong> (например, «ЕДА» или «ЖИВОТНОЕ»).</p>
+          </div>
+          <div>
+            <h4 style="font-weight: 800; color: var(--primary); margin-bottom: 0.25rem;">2. Подсказки искателей</h4>
+            <p>В каждом раунде (всего до 7 раундов) искатели обсуждают версии и записывают <strong>ровно 3 карточки с подсказками</strong> (на бумаге, карточках или стикерах) и показывают их Ведущему.</p>
+          </div>
+          <div>
+            <h4 style="font-weight: 800; color: var(--primary); margin-bottom: 0.25rem;">3. Оценка Ведущего («Пальцы вверх»)</h4>
+            <p>Ведущий молча оценивает 3 подсказки раунда и указывает <strong>ОБЩЕЕ количество верных или направляющих подсказок</strong> (от 0 до 3), выставив жетоны или отметив число на экране. Ведущий <em>ни в коем случае</em> не уточняет, какая именно подсказка верна!</p>
+          </div>
+          <div>
+            <h4 style="font-weight: 800; color: var(--primary); margin-bottom: 0.25rem;">4. Карты Решений и Победа</h4>
+            <p>У команды искателей есть 3 попытки отгадать секретное слово (карты решений). Если на одной из них записано точное слово — <strong>ПОБЕДА</strong>! Если 7-й раунд закончился, а слово не отгадано — <strong>ПОРАЖЕНИЕ</strong>.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    /* ==========================================================================
+       EMBEDDED DEFAULT DECKS DATA (100% Offline, Zero external requests)
+       ========================================================================== */
+    const DEFAULT_DECKS = [
+      {
+        id: 'base-deck',
+        name: 'Базовая колода (Классика)',
+        nameEn: 'Base Deck (Classic)',
+        description: 'Разнообразные слова для всей семьи: еда, спорт, животные, предметы.',
+        isCustom: false,
+        cards: [
+          { id: 'b1', cat: 'ЕДА', catEn: 'FOOD', word: 'КЛУБНИКА', wordEn: 'STRAWBERRY' },
+          { id: 'b2', cat: 'СПОРТ', catEn: 'SPORT', word: 'БАСКЕТБОЛ', wordEn: 'BASKETBALL' },
+          { id: 'b3', cat: 'СУЩЕСТВО', catEn: 'CREATURE', word: 'ДРАКОН', wordEn: 'DRAGON' },
+          { id: 'b4', cat: 'ЖИВОТНОЕ', catEn: 'ANIMAL', word: 'ПАНДА', wordEn: 'PANDA' },
+          { id: 'b5', cat: 'ПРЕДМЕТ', catEn: 'ITEM', word: 'ЗОНТ', wordEn: 'UMBRELLA' },
+          { id: 'b6', cat: 'ТРАНСПОРТ', catEn: 'TRANSPORT', word: 'ВЕРТОЛЕТ', wordEn: 'HELICOPTER' },
+          { id: 'b7', cat: 'ГЕОГРАФИЯ', catEn: 'GEOGRAPHY', word: 'ЕГИПЕТ', wordEn: 'EGYPT' },
+          { id: 'b8', cat: 'ПРОФЕССИЯ', catEn: 'PROFESSION', word: 'ПОЖАРНЫЙ', wordEn: 'FIREFIGHTER' },
+          { id: 'b9', cat: 'ЕДА', catEn: 'FOOD', word: 'ПИЦЦА', wordEn: 'PIZZA' },
+          { id: 'b10', cat: 'СПОРТ', catEn: 'SPORT', word: 'ТЕННИС', wordEn: 'TENNIS' },
+          { id: 'b11', cat: 'РАСТЕНИЕ', catEn: 'PLANT', word: 'КАКТУС', wordEn: 'CACTUS' },
+          { id: 'b12', cat: 'ЖИВОТНОЕ', catEn: 'ANIMAL', word: 'ЖИРАФ', wordEn: 'GIRAFFE' },
+          { id: 'b13', cat: 'СУЩЕСТВО', catEn: 'CREATURE', word: 'ЕДИНОРОГ', wordEn: 'UNICORN' },
+          { id: 'b14', cat: 'ПРЕДМЕТ', catEn: 'ITEM', word: 'ТЕЛЕСКОП', wordEn: 'TELESCOPE' },
+          { id: 'b15', cat: 'ПРОФЕССИЯ', catEn: 'PROFESSION', word: 'КОСМОНАВТ', wordEn: 'ASTRONAUT' },
+          { id: 'b16', cat: 'ТРАНСПОРТ', catEn: 'TRANSPORT', word: 'СУБМАРИНА', wordEn: 'SUBMARINE' },
+          { id: 'b17', cat: 'ГЕОГРАФИЯ', catEn: 'GEOGRAPHY', word: 'АНТАРКТИДА', wordEn: 'ANTARCTICA' },
+          { id: 'b18', cat: 'ЕДА', catEn: 'FOOD', word: 'ШОКОЛАД', wordEn: 'CHOCOLATE' },
+          { id: 'b19', cat: 'СПОРТ', catEn: 'SPORT', word: 'ШАХМАТЫ', wordEn: 'CHESS' },
+          { id: 'b20', cat: 'ЯВЛЕНИЕ', catEn: 'PHENOMENON', word: 'РАДУГА', wordEn: 'RAINBOW' },
+          { id: 'b21', cat: 'ЖИВОТНОЕ', catEn: 'ANIMAL', word: 'ХАМЕЛЕОН', wordEn: 'CHAMELEON' },
+          { id: 'b22', cat: 'СУЩЕСТВО', catEn: 'CREATURE', word: 'РУСАЛКА', wordEn: 'MERMAID' },
+          { id: 'b23', cat: 'ПРЕДМЕТ', catEn: 'ITEM', word: 'КОМПАС', wordEn: 'COMPASS' },
+          { id: 'b24', cat: 'ПРОФЕССИЯ', catEn: 'PROFESSION', word: 'ДЕТЕКТИВ', wordEn: 'DETECTIVE' },
+          { id: 'b25', cat: 'ЕДА', catEn: 'FOOD', word: 'МОРОЖЕНОЕ', wordEn: 'ICE CREAM' },
+          { id: 'b26', cat: 'СПОРТ', catEn: 'SPORT', word: 'СНОУБОРД', wordEn: 'SNOWBOARD' },
+          { id: 'b27', cat: 'РАСТЕНИЕ', catEn: 'PLANT', word: 'БАМБУК', wordEn: 'BAMBOO' },
+          { id: 'b28', cat: 'ЖИВОТНОЕ', catEn: 'ANIMAL', word: 'ПИНГВИН', wordEn: 'PENGUIN' },
+          { id: 'b29', cat: 'СУЩЕСТВО', catEn: 'CREATURE', word: 'ФЕНИКС', wordEn: 'PHOENIX' },
+          { id: 'b30', cat: 'ПРЕДМЕТ', catEn: 'ITEM', word: 'ГИТАРА', wordEn: 'GUITAR' },
+          { id: 'b31', cat: 'ПОСТРОЙКА', catEn: 'BUILDING', word: 'МАЯК', wordEn: 'LIGHTHOUSE' },
+          { id: 'b32', cat: 'ТРАНСПОРТ', catEn: 'TRANSPORT', word: 'ДИРИЖАБЛЬ', wordEn: 'AIRSHIP' },
+          { id: 'b33', cat: 'ИГРУШКА', catEn: 'TOY', word: 'ЙО-ЙО', wordEn: 'YO-YO' },
+          { id: 'b34', cat: 'НАУКА', catEn: 'SCIENCE', word: 'АСТРОНОМИЯ', wordEn: 'ASTRONOMY' },
+          { id: 'b35', cat: 'ЕДА', catEn: 'FOOD', word: 'ЛИМОН', wordEn: 'LEMON' },
+          { id: 'b36', cat: 'СПОРТ', catEn: 'SPORT', word: 'ХОККЕЙ', wordEn: 'HOCKEY' },
+          { id: 'b37', cat: 'ЯВЛЕНИЕ', catEn: 'PHENOMENON', word: 'МОЛНИЯ', wordEn: 'LIGHTNING' },
+          { id: 'b38', cat: 'ЖИВОТНОЕ', catEn: 'ANIMAL', word: 'ЛЕНИВЕЦ', wordEn: 'SLOTH' },
+          { id: 'b39', cat: 'ПРЕДМЕТ', catEn: 'ITEM', word: 'ЧАСЫ', wordEn: 'WATCH' },
+          { id: 'b40', cat: 'ПОСТРОЙКА', catEn: 'BUILDING', word: 'ЗАМОК', wordEn: 'CASTLE' }
+        ]
+      },
+      {
+        id: 'geek-deck',
+        name: 'Гик & Фэнтези',
+        nameEn: 'Geek & Fantasy',
+        description: 'Магия, мифы, персонажи поп-культуры и культовые фильмы.',
+        isCustom: false,
+        cards: [
+          { id: 'g1', cat: 'ПЕРСОНАЖ', catEn: 'CHARACTER', word: 'ГАРРИ ПОТТЕР', wordEn: 'HARRY POTTER' },
+          { id: 'g2', cat: 'СУЩЕСТВО', catEn: 'CREATURE', word: 'КЕНТАВР', wordEn: 'CENTAUR' },
+          { id: 'g3', cat: 'МЕСТО', catEn: 'LOCATION', word: 'АТЛАНТИДА', wordEn: 'ATLANTIS' },
+          { id: 'g4', cat: 'АРТЕФАКТ', catEn: 'ARTIFACT', word: 'КОЛЬЦО ВСЕВЛАСТИЯ', wordEn: 'THE ONE RING' },
+          { id: 'g5', cat: 'СУЩЕСТВО', catEn: 'CREATURE', word: 'ЗОМБИ', wordEn: 'ZOMBIE' },
+          { id: 'g6', cat: 'КИНО', catEn: 'MOVIE', word: 'ЗВЕЗДНЫЕ ВОЙНЫ', wordEn: 'STAR WARS' },
+          { id: 'g7', cat: 'ПЕРСОНАЖ', catEn: 'CHARACTER', word: 'ШЕРЛОК ХОЛМС', wordEn: 'SHERLOCK HOLMES' },
+          { id: 'g8', cat: 'СУЩЕСТВО', catEn: 'CREATURE', word: 'МИНОТАВР', wordEn: 'MINOTAUR' },
+          { id: 'g9', cat: 'МЕСТО', catEn: 'LOCATION', word: 'ЭЛЬДОРАДО', wordEn: 'ELDORADO' },
+          { id: 'g10', cat: 'ПРЕДМЕТ', catEn: 'ITEM', word: 'ВОЛШЕБНАЯ ПАЛОЧКА', wordEn: 'MAGIC WAND' },
+          { id: 'g11', cat: 'ПЕРСОНАЖ', catEn: 'CHARACTER', word: 'БЭТМЕН', wordEn: 'BATMAN' },
+          { id: 'g12', cat: 'СУЩЕСТВО', catEn: 'CREATURE', word: 'ВАМПИР', wordEn: 'VAMPIRE' },
+          { id: 'g13', cat: 'МЕСТО', catEn: 'LOCATION', word: 'ЧЕРНАЯ ДЫРА', wordEn: 'BLACK HOLE' },
+          { id: 'g14', cat: 'КИНО', catEn: 'MOVIE', word: 'МАТРИЦА', wordEn: 'THE MATRIX' },
+          { id: 'g15', cat: 'ПЕРСОНАЖ', catEn: 'CHARACTER', word: 'ФРОДО', wordEn: 'FRODO' },
+          { id: 'g16', cat: 'СУЩЕСТВО', catEn: 'CREATURE', word: 'ГРИФОН', wordEn: 'GRYPHON' },
+          { id: 'g17', cat: 'ПРЕДМЕТ', catEn: 'ITEM', word: 'КРИСТАЛЛ', wordEn: 'CRYSTAL' },
+          { id: 'g18', cat: 'СУЩЕСТВО', catEn: 'CREATURE', word: 'ОБОРОТЕНЬ', wordEn: 'WEREWOLF' },
+          { id: 'g19', cat: 'ПЕРСОНАЖ', catEn: 'CHARACTER', word: 'ДРАКУЛА', wordEn: 'DRACULA' },
+          { id: 'g20', cat: 'АРТЕФАКТ', catEn: 'ARTIFACT', word: 'ФИЛОСОФСКИЙ КАМЕНЬ', wordEn: 'PHILOSOPHER STONE' }
+        ]
+      }
+    ];
+
+    /* ==========================================================================
+       SYNTHESIZER (Web Audio API - Zero External Audio Files)
+       ========================================================================== */
+    let audioCtx = null;
+    function getAudioContext() {
+      if (!audioCtx && (window.AudioContext || window.webkitAudioContext)) {
+        const AudioCtor = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AudioCtor();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+      return audioCtx;
+    }
+
+    const sound = {
+      click() {
+        if (!state.soundEnabled) return;
+        const ctx = getAudioContext();
+        if (!ctx) return;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(800, ctx.currentTime);
+        gain.gain.setValueAtTime(0.08, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.05);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.05);
+      },
+      tick() {
+        if (!state.soundEnabled) return;
+        const ctx = getAudioContext();
+        if (!ctx) return;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(1000, ctx.currentTime);
+        gain.gain.setValueAtTime(0.06, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.04);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.04);
+      },
+      alarm() {
+        if (!state.soundEnabled) return;
+        const ctx = getAudioContext();
+        if (!ctx) return;
+        [440, 554, 659].forEach((freq, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'square';
+          osc.frequency.setValueAtTime(freq, ctx.currentTime + i * 0.1);
+          gain.gain.setValueAtTime(0.1, ctx.currentTime + i * 0.1);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.1 + 0.25);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(ctx.currentTime + i * 0.1);
+          osc.stop(ctx.currentTime + i * 0.1 + 0.25);
+        });
+      },
+      victory() {
+        if (!state.soundEnabled) return;
+        const ctx = getAudioContext();
+        if (!ctx) return;
+        [523.25, 659.25, 783.99, 1046.5].forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, ctx.currentTime + idx * 0.12);
+          gain.gain.setValueAtTime(0.12, ctx.currentTime + idx * 0.12);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + idx * 0.12 + 0.35);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(ctx.currentTime + idx * 0.12);
+          osc.stop(ctx.currentTime + idx * 0.12 + 0.35);
+        });
+      },
+      defeat() {
+        if (!state.soundEnabled) return;
+        const ctx = getAudioContext();
+        if (!ctx) return;
+        [400, 350, 300, 240].forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(freq, ctx.currentTime + idx * 0.15);
+          gain.gain.setValueAtTime(0.08, ctx.currentTime + idx * 0.15);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + idx * 0.15 + 0.25);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(ctx.currentTime + idx * 0.15);
+          osc.stop(ctx.currentTime + idx * 0.15 + 0.25);
+        });
+      }
+    };
+
+    /* ==========================================================================
+       APPLICATION STATE & RELOAD PROTECTION (localStorage + beforeunload)
+       ========================================================================== */
+    const STORAGE_KEY = 'master_word_offline_state_v1';
+
+    let state = {
+      theme: 'dark',
+      lang: 'ru',
+      soundEnabled: true,
+      activeTab: 'tab-game',
+      excludePlayedCards: true,
+      selectedDeckId: 'base-deck',
+      decks: JSON.parse(JSON.stringify(DEFAULT_DECKS)),
+      playedCardRegistry: {}, // { [cardId]: { id, word, cat, deckId, timestamp } }
+      history: [],            // [ { id, date, result, cat, word, deckName, rounds, duration } ]
+      game: {
+        inProgress: false,
+        deckId: 'base-deck',
+        card: null,
+        isWordRevealed: false,
+        round: 1,
+        roundThumbs: [0, 0, 0, 0, 0, 0, 0],
+        timerDuration: 90,
+        timerRemaining: 90,
+        timerRunning: false,
+        elapsedSeconds: 0
+      }
+    };
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (err) {
+        console.error('State save error:', err);
+      }
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const loaded = JSON.parse(raw);
+          state = { ...state, ...loaded };
+          // Ensure nested objects
+          if (!state.playedCardRegistry) state.playedCardRegistry = {};
+          if (!state.history) state.history = [];
+          if (!state.decks || state.decks.length === 0) state.decks = JSON.parse(JSON.stringify(DEFAULT_DECKS));
+        }
+      } catch (err) {
+        console.error('State load error:', err);
+      }
+    }
+
+    // RELOAD PROTECTION: Automatically triggers on refresh/close
+    window.addEventListener('beforeunload', (e) => {
+      saveState();
+      if (state.game && state.game.inProgress) {
+        // Standard reload protection prompt
+        e.preventDefault();
+        e.returnValue = '';
+        return '';
+      }
+    });
+
+    document.addEventListener('visibilitychange', () => {
+      saveState();
+    });
+
+    /* ==========================================================================
+       TIMER ENGINE
+       ========================================================================== */
+    let timerInterval = null;
+    let elapsedInterval = null;
+
+    function startTimer() {
+      if (timerInterval) clearInterval(timerInterval);
+      state.game.timerRunning = true;
+      updateTimerDisplay();
+
+      timerInterval = setInterval(() => {
+        if (state.game.timerRemaining > 0) {
+          state.game.timerRemaining--;
+          if (state.game.timerRemaining <= 5 && state.game.timerRemaining > 0) {
+            sound.tick();
+          } else if (state.game.timerRemaining === 0) {
+            sound.alarm();
+            stopTimer();
+          }
+        }
+        updateTimerDisplay();
+        saveState();
+      }, 1000);
+
+      if (!elapsedInterval) {
+        elapsedInterval = setInterval(() => {
+          state.game.elapsedSeconds++;
+          updateElapsedDisplay();
+          saveState();
+        }, 1000);
+      }
+    }
+
+    function stopTimer() {
+      state.game.timerRunning = false;
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+      updateTimerDisplay();
+      saveState();
+    }
+
+    function resetRoundTimer() {
+      stopTimer();
+      state.game.timerRemaining = state.game.timerDuration;
+      updateTimerDisplay();
+      saveState();
+    }
+
+    function formatTime(secs) {
+      const m = Math.floor(secs / 60);
+      const s = secs % 60;
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function updateTimerDisplay() {
+      const el = document.getElementById('game-timer-display');
+      const btn = document.getElementById('btn-timer-toggle');
+      if (el) {
+        el.textContent = formatTime(state.game.timerRemaining);
+        if (state.game.timerRemaining <= 10 && state.game.timerRemaining > 0) {
+          el.classList.add('danger');
+        } else {
+          el.classList.remove('danger');
+        }
+      }
+      if (btn) {
+        btn.textContent = state.game.timerRunning ? 'Пауза' : 'Старт';
+      }
+    }
+
+    function updateElapsedDisplay() {
+      const el = document.getElementById('game-elapsed-badge');
+      if (el) {
+        el.textContent = `Общее время: ${formatTime(state.game.elapsedSeconds)}`;
+      }
+    }
+
+    /* ==========================================================================
+       GAME ACTIONS & REPEAT EXCLUSION REGISTRY
+       ========================================================================== */
+    function startNewGame() {
+      sound.click();
+      const deck = state.decks.find(d => d.id === state.selectedDeckId) || state.decks[0];
+      if (!deck || !deck.cards || deck.cards.length === 0) {
+        alert('В выбранной колоде нет карточек! Пожалуйста, добавьте слова в разделе "Колоды".');
+        return;
+      }
+
+      // Filter unplayed cards
+      let pool = deck.cards;
+      if (state.excludePlayedCards) {
+        pool = deck.cards.filter(c => !state.playedCardRegistry[c.id]);
+      }
+
+      if (pool.length === 0) {
+        const resetConfirm = confirm(
+          `Все ${deck.cards.length} слов этой колоды уже были сыграны!\n\nСбросить историю прочитанных вопросов для этой колоды и начать заново?`
+        );
+        if (resetConfirm) {
+          // Unmark cards of this deck from registry
+          deck.cards.forEach(c => {
+            delete state.playedCardRegistry[c.id];
+          });
+          pool = deck.cards;
+          saveState();
+        } else {
+          return;
+        }
+      }
+
+      // Pick random card
+      const randomIndex = Math.floor(Math.random() * pool.length);
+      const card = pool[randomIndex];
+
+      // AUTOMATIC REGISTRATION: Every question opened is recorded immediately!
+      state.playedCardRegistry[card.id] = {
+        id: card.id,
+        cat: state.lang === 'ru' ? card.cat : (card.catEn || card.cat),
+        word: state.lang === 'ru' ? card.word : (card.wordEn || card.word),
+        deckId: deck.id,
+        deckName: state.lang === 'ru' ? deck.name : (deck.nameEn || deck.name),
+        timestamp: Date.now()
+      };
+
+      const duration = parseInt(document.getElementById('select-timer-duration').value, 10) || 90;
+
+      state.game = {
+        inProgress: true,
+        deckId: deck.id,
+        card: card,
+        isWordRevealed: false,
+        round: 1,
+        roundThumbs: [0, 0, 0, 0, 0, 0, 0],
+        timerDuration: duration,
+        timerRemaining: duration,
+        timerRunning: false,
+        elapsedSeconds: 0
+      };
+
+      saveState();
+      renderGamePlay();
+    }
+
+    function finishGame(result) {
+      sound.click();
+      if (result === 'victory') sound.victory();
+      else sound.defeat();
+
+      const deck = state.decks.find(d => d.id === state.game.deckId);
+      const deckName = deck ? (state.lang === 'ru' ? deck.name : (deck.nameEn || deck.name)) : 'Колода';
+      const cat = state.lang === 'ru' ? state.game.card.cat : (state.game.card.catEn || state.game.card.cat);
+      const word = state.lang === 'ru' ? state.game.card.word : (state.game.card.wordEn || state.game.card.word);
+
+      // Record to history
+      state.history.unshift({
+        id: 'h-' + Date.now(),
+        date: new Date().toLocaleString(),
+        result: result, // 'victory' | 'defeat'
+        cat: cat,
+        word: word,
+        deckName: deckName,
+        rounds: state.game.round,
+        duration: state.game.elapsedSeconds
+      });
+
+      stopTimer();
+      if (elapsedInterval) {
+        clearInterval(elapsedInterval);
+        elapsedInterval = null;
+      }
+
+      state.game.inProgress = false;
+      saveState();
+
+      alert(
+        result === 'victory'
+          ? `🎉 ПОБЕДА!\nСлово "${word}" успешно отгадано за ${state.game.round} раунд(ов)!\nВремя игры: ${formatTime(state.game.elapsedSeconds)}`
+          : `❌ ПОРАЖЕНИЕ!\nЗагаданное слово было: "${word}".\nСыграно раундов: ${state.game.round}. Время: ${formatTime(state.game.elapsedSeconds)}`
+      );
+
+      renderGamePlay();
+      renderStatsAndHistory();
+    }
+
+    function abortGame() {
+      sound.click();
+      if (confirm('Вы уверены, что хотите прервать текущую партию?')) {
+        stopTimer();
+        if (elapsedInterval) {
+          clearInterval(elapsedInterval);
+          elapsedInterval = null;
+        }
+        state.game.inProgress = false;
+        saveState();
+        renderGamePlay();
+      }
+    }
+
+    /* ==========================================================================
+       RENDER FUNCTIONS
+       ========================================================================== */
+    function renderDecksOptions() {
+      const select = document.getElementById('select-deck');
+      if (!select) return;
+      select.innerHTML = '';
+      state.decks.forEach(d => {
+        const opt = document.createElement('option');
+        opt.value = d.id;
+        const total = d.cards.length;
+        const played = d.cards.filter(c => state.playedCardRegistry[c.id]).length;
+        const unplayed = total - played;
+        opt.textContent = `${state.lang === 'ru' ? d.name : (d.nameEn || d.name)} (${unplayed} из ${total} не сыграно)`;
+        if (d.id === state.selectedDeckId) opt.selected = true;
+        select.appendChild(opt);
+      });
+      updateDeckStatsLine();
+    }
+
+    function updateDeckStatsLine() {
+      const deck = state.decks.find(d => d.id === state.selectedDeckId);
+      const line = document.getElementById('deck-stats-line');
+      if (!deck || !line) return;
+      const total = deck.cards.length;
+      const played = deck.cards.filter(c => state.playedCardRegistry[c.id]).length;
+      const unplayed = total - played;
+      line.textContent = `В колоде: ${total} слов • Сыграно: ${played} • Доступно новых: ${unplayed}`;
+    }
+
+    function renderRoundsGrid() {
+      const grid = document.getElementById('rounds-grid');
+      if (!grid) return;
+      grid.innerHTML = '';
+
+      for (let r = 1; r <= 7; r++) {
+        const item = document.createElement('div');
+        item.className = 'round-card';
+        if (r === state.game.round) item.classList.add('active');
+        if (r < state.game.round) item.classList.add('completed');
+
+        const thumbsCount = state.game.roundThumbs[r - 1] || 0;
+        let thumbsText = '—';
+        if (r < state.game.round || thumbsCount > 0) {
+          thumbsText = '👍'.repeat(thumbsCount) || '0';
+        }
+
+        item.innerHTML = `
+          <div class="round-num">Р. ${r}</div>
+          <div class="round-thumbs">${thumbsText}</div>
+        `;
+        grid.appendChild(item);
+      }
+
+      const activeBadge = document.getElementById('active-round-badge');
+      if (activeBadge) activeBadge.textContent = `Раунд ${state.game.round} из 7`;
+
+      const thumbsDisplay = document.getElementById('current-thumbs-display');
+      if (thumbsDisplay) {
+        thumbsDisplay.textContent = state.game.roundThumbs[state.game.round - 1] || 0;
+      }
+    }
+
+    function renderGamePlay() {
+      const setupView = document.getElementById('game-setup-view');
+      const playView = document.getElementById('game-play-view');
+      const restoreAlert = document.getElementById('restore-alert');
+
+      if (!state.game.inProgress) {
+        setupView.style.display = 'block';
+        playView.style.display = 'none';
+        restoreAlert.style.display = 'none';
+        renderDecksOptions();
+        return;
+      }
+
+      setupView.style.display = 'none';
+      playView.style.display = 'block';
+
+      // Category & Secret Word
+      const catDisplay = document.getElementById('game-category-display');
+      const wordDisplay = document.getElementById('game-secret-word');
+      const deckBadge = document.getElementById('game-deck-badge');
+
+      const card = state.game.card;
+      const deck = state.decks.find(d => d.id === state.game.deckId);
+
+      catDisplay.textContent = state.lang === 'ru' ? card.cat : (card.catEn || card.cat);
+      wordDisplay.textContent = state.lang === 'ru' ? card.word : (card.wordEn || card.word);
+      if (state.game.isWordRevealed) {
+        wordDisplay.classList.add('revealed');
+      } else {
+        wordDisplay.classList.remove('revealed');
+      }
+
+      deckBadge.textContent = deck ? (state.lang === 'ru' ? deck.name : (deck.nameEn || deck.name)) : 'Колода';
+
+      renderRoundsGrid();
+      updateTimerDisplay();
+      updateElapsedDisplay();
+    }
+
+    function renderDecksList() {
+      const list = document.getElementById('decks-list');
+      if (!list) return;
+      list.innerHTML = '';
+
+      state.decks.forEach(deck => {
+        const cardDiv = document.createElement('div');
+        cardDiv.className = 'card';
+        const total = deck.cards.length;
+        const played = deck.cards.filter(c => state.playedCardRegistry[c.id]).length;
+        const unplayed = total - played;
+
+        cardDiv.innerHTML = `
+          <div class="flex-between">
+            <div>
+              <h3 style="font-size: 1.05rem; font-weight: 800;">${state.lang === 'ru' ? deck.name : (deck.nameEn || deck.name)}</h3>
+              <p style="font-size: 0.75rem; color: var(--text-muted); margin-top: 0.15rem;">${deck.description || ''}</p>
+              <div style="font-size: 0.75rem; margin-top: 0.4rem;">
+                <span class="badge badge-primary">Всего: ${total}</span>
+                <span class="badge badge-success">Новых: ${unplayed}</span>
+                <span class="badge badge-warning">Сыграно: ${played}</span>
+              </div>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 0.35rem; align-items: flex-end;">
+              <button class="btn btn-sm" onclick="resetDeckPlayed('${deck.id}')" title="Сбросить историю сыгранных слов этой колоды">
+                🔄 Сбросить сыгранные
+              </button>
+              ${deck.isCustom ? `
+                <button class="btn btn-sm btn-danger" onclick="deleteCustomDeck('${deck.id}')">
+                  🗑️ Удалить
+                </button>
+              ` : ''}
+            </div>
+          </div>
+        `;
+        list.appendChild(cardDiv);
+      });
+    }
+
+    window.resetDeckPlayed = function(deckId) {
+      sound.click();
+      const deck = state.decks.find(d => d.id === deckId);
+      if (!deck) return;
+      if (confirm(`Сбросить отметку о сыгранных словах для колоды "${deck.name}"?`)) {
+        deck.cards.forEach(c => {
+          delete state.playedCardRegistry[c.id];
+        });
+        saveState();
+        renderDecksList();
+        renderDecksOptions();
+        renderStatsAndHistory();
+      }
+    };
+
+    window.deleteCustomDeck = function(deckId) {
+      sound.click();
+      if (confirm('Вы уверены, что хотите удалить эту колоду?')) {
+        state.decks = state.decks.filter(d => d.id !== deckId);
+        if (state.selectedDeckId === deckId) state.selectedDeckId = state.decks[0]?.id || '';
+        saveState();
+        renderDecksList();
+        renderDecksOptions();
+      }
+    };
+
+    function renderStatsAndHistory() {
+      const totalGames = state.history.length;
+      const victories = state.history.filter(h => h.result === 'victory').length;
+      const defeats = totalGames - victories;
+      const winrate = totalGames > 0 ? Math.round((victories / totalGames) * 100) : 0;
+      const playedCount = Object.keys(state.playedCardRegistry).length;
+
+      document.getElementById('stat-games').textContent = totalGames;
+      document.getElementById('stat-winrate').textContent = `${winrate}%`;
+      document.getElementById('stat-wins-losses').textContent = `${victories} / ${defeats}`;
+      document.getElementById('stat-played-cards').textContent = playedCount;
+
+      // Render Registry Table
+      const regBody = document.getElementById('registry-table-body');
+      if (regBody) {
+        regBody.innerHTML = '';
+        const regEntries = Object.values(state.playedCardRegistry);
+        if (regEntries.length === 0) {
+          regBody.innerHTML = '<tr><td colspan="4" style="text-align: center; color: var(--text-muted); padding: 1.5rem;">Реестр пуст. Сыграйте хотя бы одну партию!</td></tr>';
+        } else {
+          regEntries.sort((a, b) => b.timestamp - a.timestamp).forEach(item => {
+            const tr = document.createElement('tr');
+            tr.innerHTML = `
+              <td>
+                <span class="badge badge-primary">${item.cat}</span>
+                <strong style="margin-left: 0.35rem;">${item.word}</strong>
+              </td>
+              <td>${item.deckName || 'Колода'}</td>
+              <td>${new Date(item.timestamp).toLocaleDateString()}</td>
+              <td style="text-align: right;">
+                <button class="btn btn-sm" onclick="returnCardToPool('${item.id}')" title="Вернуть слово в пул, чтобы оно могло выпасть снова">
+                  Вернуть в пул
+                </button>
+              </td>
+            `;
+            regBody.appendChild(tr);
+          });
+        }
+      }
+
+      // Render History Table
+      const histBody = document.getElementById('history-table-body');
+      if (histBody) {
+        histBody.innerHTML = '';
+        if (state.history.length === 0) {
+          histBody.innerHTML = '<tr><td colspan="5" style="text-align: center; color: var(--text-muted); padding: 1.5rem;">Журнал пуст.</td></tr>';
+        } else {
+          state.history.forEach(item => {
+            const tr = document.createElement('tr');
+            const isVic = item.result === 'victory';
+            tr.innerHTML = `
+              <td><span class="badge ${isVic ? 'badge-success' : 'badge-danger'}">${isVic ? 'ПОБЕДА' : 'ПОРАЖЕНИЕ'}</span></td>
+              <td><strong>${item.word}</strong> <span style="color: var(--text-muted); font-size: 0.75rem;">(${item.cat})</span></td>
+              <td>${item.rounds} / 7</td>
+              <td>${formatTime(item.duration || 0)}</td>
+              <td style="color: var(--text-muted); font-size: 0.75rem;">${item.date}</td>
+            `;
+            histBody.appendChild(tr);
+          });
+        }
+      }
+    }
+
+    window.returnCardToPool = function(cardId) {
+      sound.click();
+      if (state.playedCardRegistry[cardId]) {
+        delete state.playedCardRegistry[cardId];
+        saveState();
+        renderStatsAndHistory();
+        renderDecksOptions();
+        renderDecksList();
+      }
+    };
+
+    /* ==========================================================================
+       STANDALONE SINGLE-FILE OFFLINE DOWNLOAD GENERATOR
+       ========================================================================== */
+    function downloadSelfAsOfflineHtml() {
+      sound.click();
+      // Generate clean standalone offline HTML code
+      const htmlContent = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+      const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'master-word-offline.html';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    /* ==========================================================================
+       SETUP EVENT LISTENERS & INITIALIZATION
+       ========================================================================== */
+    document.addEventListener('DOMContentLoaded', () => {
+      loadState();
+
+      // Theme toggle
+      document.body.className = state.theme;
+      document.getElementById('btn-theme').addEventListener('click', () => {
+        sound.click();
+        state.theme = state.theme === 'dark' ? 'light' : 'dark';
+        document.body.className = state.theme;
+        saveState();
+      });
+
+      // Language toggle
+      document.getElementById('btn-lang').addEventListener('click', () => {
+        sound.click();
+        state.lang = state.lang === 'ru' ? 'en' : 'ru';
+        document.getElementById('lang-indicator').textContent = state.lang.toUpperCase();
+        saveState();
+        renderDecksOptions();
+        renderDecksList();
+        renderStatsAndHistory();
+        if (state.game.inProgress) renderGamePlay();
+      });
+      document.getElementById('lang-indicator').textContent = state.lang.toUpperCase();
+
+      // Sound toggle
+      document.getElementById('btn-sound').addEventListener('click', () => {
+        state.soundEnabled = !state.soundEnabled;
+        document.getElementById('btn-sound').textContent = state.soundEnabled ? '🔊' : '🔇';
+        if (state.soundEnabled) sound.click();
+        saveState();
+      });
+      document.getElementById('btn-sound').textContent = state.soundEnabled ? '🔊' : '🔇';
+
+      // Download single-file button
+      document.getElementById('btn-download').addEventListener('click', downloadSelfAsOfflineHtml);
+
+      // Tabs navigation
+      const tabBtns = document.querySelectorAll('.tab-btn');
+      tabBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          sound.click();
+          const target = btn.dataset.tab;
+          tabBtns.forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+          document.getElementById(target).classList.add('active');
+          state.activeTab = target;
+          saveState();
+
+          if (target === 'tab-decks') renderDecksList();
+          if (target === 'tab-history') renderStatsAndHistory();
+        });
+      });
+
+      // Deck selection change
+      document.getElementById('select-deck').addEventListener('change', (e) => {
+        state.selectedDeckId = e.target.value;
+        updateDeckStatsLine();
+        saveState();
+      });
+
+      // Exclude played cards checkbox
+      const chkExclude = document.getElementById('chk-exclude-played');
+      chkExclude.checked = state.excludePlayedCards !== false;
+      chkExclude.addEventListener('change', (e) => {
+        state.excludePlayedCards = e.target.checked;
+        saveState();
+      });
+
+      // Start Game Button
+      document.getElementById('btn-start-game').addEventListener('click', startNewGame);
+
+      // Peek Secret Word Button (Hold & Toggle)
+      const btnHold = document.getElementById('btn-hold-peek');
+      const btnToggle = document.getElementById('btn-toggle-peek');
+      const wordDisplay = document.getElementById('game-secret-word');
+
+      btnHold.addEventListener('mousedown', () => wordDisplay.classList.add('revealed'));
+      btnHold.addEventListener('mouseup', () => {
+        if (!state.game.isWordRevealed) wordDisplay.classList.remove('revealed');
+      });
+      btnHold.addEventListener('touchstart', (e) => {
+        e.preventDefault();
+        wordDisplay.classList.add('revealed');
+      });
+      btnHold.addEventListener('touchend', () => {
+        if (!state.game.isWordRevealed) wordDisplay.classList.remove('revealed');
+      });
+
+      btnToggle.addEventListener('click', () => {
+        sound.click();
+        state.game.isWordRevealed = !state.game.isWordRevealed;
+        if (state.game.isWordRevealed) wordDisplay.classList.add('revealed');
+        else wordDisplay.classList.remove('revealed');
+        saveState();
+      });
+
+      // Timer Controls
+      document.getElementById('btn-timer-toggle').addEventListener('click', () => {
+        sound.click();
+        if (state.game.timerRunning) stopTimer();
+        else startTimer();
+      });
+      document.getElementById('btn-timer-reset').addEventListener('click', () => {
+        sound.click();
+        resetRoundTimer();
+      });
+      document.getElementById('btn-timer-add30').addEventListener('click', () => {
+        sound.click();
+        state.game.timerRemaining += 30;
+        updateTimerDisplay();
+        saveState();
+      });
+
+      // Thumbs Up Controls
+      document.getElementById('btn-thumb-plus').addEventListener('click', () => {
+        sound.click();
+        let val = state.game.roundThumbs[state.game.round - 1] || 0;
+        if (val < 3) {
+          state.game.roundThumbs[state.game.round - 1] = val + 1;
+          renderRoundsGrid();
+          saveState();
+        }
+      });
+      document.getElementById('btn-thumb-minus').addEventListener('click', () => {
+        sound.click();
+        let val = state.game.roundThumbs[state.game.round - 1] || 0;
+        if (val > 0) {
+          state.game.roundThumbs[state.game.round - 1] = val - 1;
+          renderRoundsGrid();
+          saveState();
+        }
+      });
+
+      // Next Round Button
+      document.getElementById('btn-next-round').addEventListener('click', () => {
+        sound.click();
+        if (state.game.round < 7) {
+          state.game.round++;
+          resetRoundTimer();
+          renderRoundsGrid();
+          saveState();
+        } else {
+          alert('Это 7-й (финальный) раунд! Искатели должны назвать финальное Решение.');
+        }
+      });
+
+      // Game outcome buttons
+      document.getElementById('btn-finish-victory').addEventListener('click', () => finishGame('victory'));
+      document.getElementById('btn-finish-defeat').addEventListener('click', () => finishGame('defeat'));
+      document.getElementById('btn-abort-game').addEventListener('click', abortGame);
+
+      // Deck Creation Modal toggle
+      document.getElementById('btn-new-deck-modal').addEventListener('click', () => {
+        sound.click();
+        const form = document.getElementById('new-deck-form');
+        form.style.display = form.style.display === 'none' ? 'block' : 'none';
+      });
+      document.getElementById('btn-cancel-new-deck').addEventListener('click', () => {
+        sound.click();
+        document.getElementById('new-deck-form').style.display = 'none';
+      });
+      document.getElementById('btn-save-new-deck').addEventListener('click', () => {
+        sound.click();
+        const name = document.getElementById('input-new-deck-name').value.trim();
+        const desc = document.getElementById('input-new-deck-desc').value.trim();
+        if (!name) {
+          alert('Введите название колоды');
+          return;
+        }
+        const newDeck = {
+          id: 'custom-' + Date.now(),
+          name: name,
+          nameEn: name,
+          description: desc || 'Пользовательская колода',
+          isCustom: true,
+          cards: []
+        };
+        state.decks.push(newDeck);
+        document.getElementById('input-new-deck-name').value = '';
+        document.getElementById('input-new-deck-desc').value = '';
+        document.getElementById('new-deck-form').style.display = 'none';
+        saveState();
+        renderDecksList();
+        renderDecksOptions();
+      });
+
+      // Restore built-in default decks
+      document.getElementById('btn-restore-decks').addEventListener('click', () => {
+        sound.click();
+        if (confirm('Восстановить стандартные встроенные колоды? Пользовательские колоды сохранятся.')) {
+          const customDecks = state.decks.filter(d => d.isCustom);
+          state.decks = [...JSON.parse(JSON.stringify(DEFAULT_DECKS)), ...customDecks];
+          saveState();
+          renderDecksList();
+          renderDecksOptions();
+        }
+      });
+
+      // Clear history
+      document.getElementById('btn-clear-history').addEventListener('click', () => {
+        sound.click();
+        if (confirm('Вы действительно хотите полностью очистить историю игр и реестр сыгранных вопросов?')) {
+          state.history = [];
+          state.playedCardRegistry = {};
+          saveState();
+          renderStatsAndHistory();
+          renderDecksOptions();
+          renderDecksList();
+        }
+      });
+
+      // Dismiss restore alert
+      document.getElementById('btn-dismiss-restore').addEventListener('click', () => {
+        document.getElementById('restore-alert').style.display = 'none';
+      });
+
+      // Check for active game on page restore
+      if (state.game && state.game.inProgress) {
+        document.getElementById('restore-alert').style.display = 'flex';
+        document.getElementById('restore-text').textContent = 
+          `Партия восстановлена: Раунд ${state.game.round} из 7 • ${state.game.card?.cat || ''}`;
+      }
+
+      // Initial renders
+      renderDecksOptions();
+      renderGamePlay();
+      renderStatsAndHistory();
+
+      // Activate saved tab if not game
+      if (state.activeTab && state.activeTab !== 'tab-game') {
+        const btn = document.querySelector(`.tab-btn[data-tab="${state.activeTab}"]`);
+        if (btn) btn.click();
+      }
+    });
+  </script>
+
+
+</body><link rel="stylesheet" asset="eduser.css" href="chrome-extension://mjdbhokoopacimoekfgkcoogikbfgngb/assets/eduser.css"></html>
