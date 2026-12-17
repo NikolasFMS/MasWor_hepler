@@ -2,7 +2,7 @@ import { Language } from '../types';
 
 export const TRANSLATIONS = {
   ru: {
-    appName: 'Master Word',
+    appName: 'Мастер слова',
     appSubtitle: 'Компаньон настольной игры',
     homeTagline: 'Командная дедукция за 7 раундов',
     startGame: 'Начать новую партию',

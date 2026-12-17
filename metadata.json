@@ -1,5 +1,5 @@
 {
   "name": "Master Word Companion",
-  "description": "Автономная игра Мастер Слова (Master Word) на чистом HTML5, CSS и Vanilla JS с защитой от перезагрузки и реестром вопросов.",
+  "description": "Мастер Слова (Master Word).",
   "requestFramePermissions": []
 }
