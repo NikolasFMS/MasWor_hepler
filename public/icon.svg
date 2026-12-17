@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#171E2E"/>
+      <stop offset="55%" stop-color="#0D1117"/>
+      <stop offset="100%" stop-color="#141824"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FDE08D"/>
+      <stop offset="48%" stop-color="#F5A623"/>
+      <stop offset="100%" stop-color="#C87A08"/>
+    </linearGradient>
+    <linearGradient id="goldSoft" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FDE08D" stop-opacity="0.32"/>
+      <stop offset="100%" stop-color="#F5A623" stop-opacity="0.06"/>
+    </linearGradient>
+  </defs>
+  <!-- App tile background -->
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <!-- Inner geometric tabletop card frame -->
+  <rect x="34" y="34" width="444" height="444" rx="86" fill="none" stroke="url(#gold)" stroke-width="4" stroke-opacity="0.35"/>
+  <!-- Compass / Deduction Diamond Seal -->
+  <polygon points="256,74 438,256 256,438 74,256" fill="url(#goldSoft)" stroke="url(#gold)" stroke-width="5" stroke-opacity="0.55"/>
+  <!-- Keyhole / Secret Clue Crown Emblem + Stylized M/W Monogram -->
+  <g fill="none" stroke="url(#gold)" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Top 3 Clue Diamonds (representing 3 clues per round) -->
+    <polygon points="256,120 272,136 256,152 240,136" fill="url(#gold)" stroke="none"/>
+    <polygon points="196,144 207,155 196,166 185,155" fill="url(#gold)" stroke="none" opacity="0.78"/>
+    <polygon points="316,144 327,155 316,166 305,155" fill="url(#gold)" stroke="none" opacity="0.78"/>
+    <!-- Interlocking Geometric M & W Master Seal -->
+    <path d="M138 308 V192 L202 262 L256 188 L310 262 L374 192 V308" stroke-width="26"/>
+    <!-- Lower reflection V completing the W and deduction arrow -->
+    <path d="M180 318 L256 382 L332 318" stroke-width="18" opacity="0.9"/>
+  </g>
+  <!-- Center Secret Key Dot -->
+  <circle cx="256" cy="292" r="14" fill="#10B981"/>
+</svg>

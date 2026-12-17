@@ -1,0 +1,268 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --font-display: 'Unbounded', 'Manrope', system-ui, -apple-system, sans-serif;
+  --font-sans: 'Manrope', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+  /* Ivory Atelier — Crafted Light Theme */
+  --canvas: #F6F4EF;
+  --surface: #FFFFFF;
+  --surface-subtle: #EFECE5;
+  --border-hairline: #E2DDD2;
+  --border-strong: #CEC7B8;
+  --ink: #171A21;
+  --ink-muted: #5B6170;
+  --accent: #B9730B;
+  --accent-strong: #9B5E04;
+  --accent-soft: rgba(185, 115, 11, 0.12);
+  --accent-fg: #FFFFFF;
+  --emerald: #0E8F63;
+  --emerald-soft: rgba(14, 143, 99, 0.12);
+  --danger: #C93B3B;
+  --danger-soft: rgba(201, 59, 59, 0.12);
+  --shadow-card: 0 2px 10px rgba(23, 26, 33, 0.04), 0 1px 2px rgba(23, 26, 33, 0.04);
+  --shadow-elevated: 0 16px 40px rgba(23, 26, 33, 0.10);
+  --header-bg: rgba(246, 244, 239, 0.86);
+  --glow-a: rgba(185, 115, 11, 0.09);
+  --glow-b: rgba(14, 143, 99, 0.06);
+}
+
+.dark {
+  /* Obsidian Parlour — Crafted Dark Theme */
+  --canvas: #0D1117;
+  --surface: #151B24;
+  --surface-subtle: #1C2430;
+  --border-hairline: #252F3F;
+  --border-strong: #344257;
+  --ink: #F3F5F9;
+  --ink-muted: #93A0B4;
+  --accent: #F5A623;
+  --accent-strong: #FFB946;
+  --accent-soft: rgba(245, 166, 35, 0.14);
+  --accent-fg: #12151C;
+  --emerald: #10B981;
+  --emerald-soft: rgba(16, 185, 129, 0.14);
+  --danger: #F05252;
+  --danger-soft: rgba(240, 82, 82, 0.14);
+  --shadow-card: 0 2px 12px rgba(0, 0, 0, 0.25);
+  --shadow-elevated: 0 20px 50px rgba(0, 0, 0, 0.55);
+  --header-bg: rgba(13, 17, 23, 0.84);
+  --glow-a: rgba(245, 166, 35, 0.09);
+  --glow-b: rgba(16, 185, 129, 0.06);
+}
+
+@layer base {
+  html, body, #root {
+    height: 100%;
+    height: 100dvh;
+    width: 100%;
+    overflow: hidden;
+    overscroll-behavior: none;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-touch-callout: none;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    background-color: var(--canvas);
+    color: var(--ink);
+    transition: background-color 320ms cubic-bezier(0.16, 1, 0.3, 1),
+                color 240ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-mono-num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* iPhone Dynamic Island & Home Indicator Safe Areas */
+.safe-top {
+  padding-top: max(0.5rem, env(safe-area-inset-top));
+}
+
+.safe-bottom {
+  padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+}
+
+.safe-x {
+  padding-left: max(1rem, env(safe-area-inset-left));
+  padding-right: max(1rem, env(safe-area-inset-right));
+}
+
+/* Subtle Ambient Parlour Backdrop */
+.parlour-bg {
+  background-color: var(--canvas);
+  background-image:
+    radial-gradient(circle at 18% 12%, var(--glow-a), transparent 44%),
+    radial-gradient(circle at 86% 88%, var(--glow-b), transparent 46%);
+  transition: background-color 320ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Theme switch flash wave */
+@keyframes themePulse {
+  0% { opacity: 0.4; transform: scale(0.96); }
+  100% { opacity: 0; transform: scale(1.06); }
+}
+
+.theme-ripple {
+  animation: themePulse 420ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Directional Screen Transitions (Compositor-Only) */
+@keyframes screenInForward {
+  0% {
+    opacity: 0;
+    transform: translate3d(24px, 0, 0) scale(0.985);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes screenInBackward {
+  0% {
+    opacity: 0;
+    transform: translate3d(-24px, 0, 0) scale(0.985);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes screenFadeScale {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0) scale(0.985);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.animate-screen-forward {
+  animation: screenInForward 260ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-screen-back {
+  animation: screenInBackward 260ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-screen-fade {
+  animation: screenFadeScale 240ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Modal & Sheet Animations */
+@keyframes backdropIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes modalPop {
+  0% { opacity: 0; transform: translate3d(0, 14px, 0) scale(0.96); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+
+@keyframes sheetUp {
+  0% { opacity: 0; transform: translate3d(0, 100%, 0); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+.animate-backdrop {
+  animation: backdropIn 180ms ease-out both;
+}
+
+.animate-modal {
+  animation: modalPop 220ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-sheet {
+  animation: sheetUp 280ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Secret Reveal Pop */
+@keyframes secretReveal {
+  0% { opacity: 0; transform: scale(0.92); filter: blur(10px); }
+  100% { opacity: 1; transform: scale(1); filter: blur(0px); }
+}
+
+.animate-secret-reveal {
+  animation: secretReveal 220ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Tactile Pop for Thumbs & Counters */
+@keyframes popBump {
+  0% { transform: scale(0.88); }
+  60% { transform: scale(1.08); }
+  100% { transform: scale(1); }
+}
+
+.animate-pop {
+  animation: popBump 200ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Victory Celebration Keyframes */
+@keyframes trophyFloat {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(0, -6px, 0) scale(1.03); }
+}
+
+@keyframes victoryHalo {
+  0% { opacity: 0; transform: scale(0.6) rotate(0deg); }
+  30% { opacity: 0.7; }
+  100% { opacity: 0.35; transform: scale(1.15) rotate(180deg); }
+}
+
+@keyframes victoryBurst {
+  0% { opacity: 0; transform: scale(0.75) translate3d(0, 20px, 0); }
+  65% { opacity: 1; transform: scale(1.04) translate3d(0, -2px, 0); }
+  100% { opacity: 1; transform: scale(1) translate3d(0, 0, 0); }
+}
+
+.animate-trophy {
+  animation: trophyFloat 2.8s ease-in-out infinite;
+}
+
+.animate-victory-halo {
+  animation: victoryHalo 7s linear infinite;
+}
+
+.animate-victory-enter {
+  animation: victoryBurst 500ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Subtle Scrollbar inside compact lists (decks / settings) */
+.thin-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+}
+.thin-scroll::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+.thin-scroll::-webkit-scrollbar-thumb {
+  background-color: var(--border-strong);
+  border-radius: 999px;
+}
+
+/* Reduced Motion Respect */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
